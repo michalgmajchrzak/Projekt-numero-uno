@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Lista wizyt{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Zaplanowane wizyty</h4>
+    <a href="{{ url_for('add') }}" class="btn btn-primary btn-sm px-3">+ Dodaj wizytę</a>
+</div>
+
+{% if appointments %}
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Pacjent</th>
+                    <th>Telefon</th>
+                    <th>E-mail</th>
+                    <th>Data wizyty</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for apt in appointments %}
+                <tr>
+                    <td class="fw-semibold">{{ apt.patient_name }}</td>
+                    <td>{{ apt.phone }}</td>
+                    <td>{{ apt.email }}</td>
+                    <td>{{ apt.appointment_dt | fmt_dt }}</td>
+                    <td>
+                        {% if apt.reminder_sent %}
+                            <span class="badge bg-success">Przypomniano</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Oczekuje</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <form method="post" action="{{ url_for('delete', apt_id=apt.id) }}"
+                              onsubmit="return confirm('Usunąć tę wizytę?')">
+                            <button class="btn btn-sm btn-outline-danger">Usuń</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+    <p class="mb-3 fs-5">Brak zaplanowanych wizyt.</p>
+    <a href="{{ url_for('add') }}" class="btn btn-primary">Dodaj pierwszą wizytę</a>
+</div>
+{% endif %}
+{% endblock %}
